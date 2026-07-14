@@ -25,3 +25,21 @@ df_cadastro_fundos = pd.melt(
 df_cadastro_fundos["ano_fiscal"] = df_cadastro_fundos["ano_fiscal"].str.extract(r'(\d+)').astype(int)
 
 df_cadastro_fundos["perfil_risco"] = pd.Categorical(df_cadastro_fundos["perfil_risco"])
+
+timestamps_mercado = pd.date_range("2026-01-01 09:00:00", periods=2000, freq="30s")
+ativos = [("BTC", 65000), ("ETH", 3500), ("SOL", 150)]
+
+lista_mercado = []
+for ticker, preco_base in ativos:
+    retornos_aleatorios = np.random.normal(0.00002, 0.0015, 2000)
+    precos_calculados = preco_base * (1 + retornos_aleatorios).cumprod()
+    
+    df_ativo = pd.DataFrame({
+        "timestamp": timestamps_mercado,
+        "ticker": ticker,
+        "preco_spot": precos_calculados.round(2)
+    })
+    
+    lista_mercado.append(df_ativo)
+
+df_mercado_master = pd.concat(lista_mercado).sort_values("timestamp")
