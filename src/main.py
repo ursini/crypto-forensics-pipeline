@@ -93,3 +93,21 @@ iqr = q3 - q1
 limite_anomalia = q3 + (3.0 * iqr)
 
 df_fraudes_rede = df_pipeline.query("volume_financeiro_usd > @limite_anomalia")
+
+relatorio_portfolios = (
+    df_pipeline.query("status == 'FILLED'")
+    .groupby(["id_usuario", "ticker"])
+    .agg(
+        total_ordens=("id_ordem", "count"),
+        tokens_acumulados=("quantidade_tokens", "sum"),
+        capital_movimentado_usd=("volume_financeiro_usd", "sum"),
+        preco_medio_execucao=("preco_spot", "mean"),
+        compras_realizadas=("direcao", lambda x: (x == "BUY").sum()),
+        retorno_maximo_pego=("retorno_imediato", "max")
+    )
+    .round(4)
+    .reset_index()
+    .sort_values(by="capital_movimentado_usd", ascending=False)
+)
+
+matriz_corr_avancada = df_pipeline[["quantidade_tokens", "preco_spot", "volume_financeiro_usd", "volatilidade_movel"]].corr()
