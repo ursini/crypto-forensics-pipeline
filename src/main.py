@@ -46,8 +46,21 @@ df_mercado_master = pd.concat(lista_mercado).sort_values("timestamp")
 
 df_ativo["retorno_imediato"] = df_ativo["preco_spot"].pct_change()
     
-    df_ativo["media_movel_rapida"] = df_ativo["preco_spot"].rolling(window=10).mean()
-    df_ativo["media_movel_lenta"] = df_ativo["preco_spot"].rolling(window=50).mean()
-    df_ativo["volatilidade_movel"] = df_ativo["preco_spot"].rolling(window=20).std()
-    
-    df_ativo["max_historico_ativo"] = df_ativo.groupby("ticker")["preco_spot"].transform("max")
+df_ativo["media_movel_rapida"] = df_ativo["preco_spot"].rolling(window=10).mean()
+df_ativo["media_movel_lenta"] = df_ativo["preco_spot"].rolling(window=50).mean()
+df_ativo["volatilidade_movel"] = df_ativo["preco_spot"].rolling(window=20).std()
+df_ativo["max_historico_ativo"] = df_ativo.groupby("ticker")["preco_spot"].transform("max")
+
+timestamps_ordens = np.random.choice(timestamps_mercado, 8000) + pd.to_timedelta(np.random.randint(1, 29, 8000), unit='s')
+
+df_ordens_brutas = pd.DataFrame({
+    "id_ordem": range(1, 8001),
+    "id_usuario": np.random.randint(1001, 1051, 8000),
+    "timestamp": pd.to_datetime(timestamps_ordens),
+    "ticker": np.random.choice(["BTC", "ETH", "SOL"], 8000),
+    "quantidade_tokens": np.random.uniform(0.05, 3.0, 8000).round(4),
+    "direcao": np.random.choice(["BUY", "SELL"], 8000),
+    "status": np.random.choice(["FILLED", "REJECTED", "PARTIAL"], 8000, p=[0.90, 0.06, 0.04])
+}).sort_values("timestamp")
+
+df_ordens_brutas = df_ordens_brutas.drop_duplicates(subset=["id_ordem"])
