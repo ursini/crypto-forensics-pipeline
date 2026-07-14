@@ -43,3 +43,11 @@ for ticker, preco_base in ativos:
     lista_mercado.append(df_ativo)
 
 df_mercado_master = pd.concat(lista_mercado).sort_values("timestamp")
+
+df_ativo["retorno_imediato"] = df_ativo["preco_spot"].pct_change()
+    
+    df_ativo["media_movel_rapida"] = df_ativo["preco_spot"].rolling(window=10).mean()
+    df_ativo["media_movel_lenta"] = df_ativo["preco_spot"].rolling(window=50).mean()
+    df_ativo["volatilidade_movel"] = df_ativo["preco_spot"].rolling(window=20).std()
+    
+    df_ativo["max_historico_ativo"] = df_ativo.groupby("ticker")["preco_spot"].transform("max")
