@@ -75,3 +75,11 @@ df_pipeline = pd.merge_asof(
 
 df_pipeline["volume_financeiro_usd"] = (df_pipeline["quantidade_tokens"] * df_pipeline["preco_spot"]).round(2)
 
+df_mercado_master.set_index("timestamp", inplace=True)
+velas_15m_mercado = (
+    df_mercado_master.groupby("ticker")["preco_spot"]
+    .resample("15Min")
+    .ohlc()
+    .reset_index()
+)
+df_mercado_master.reset_index(inplace=True)
