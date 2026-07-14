@@ -83,3 +83,13 @@ velas_15m_mercado = (
     .reset_index()
 )
 df_mercado_master.reset_index(inplace=True)
+
+alertas_institucionais = df_pipeline.query(
+    "volume_financeiro_usd >= 100000 and status == 'FILLED' and direcao == 'BUY'"
+)
+
+q1, q3 = df_pipeline["volume_financeiro_usd"].quantile(0.25), df_pipeline["volume_financeiro_usd"].quantile(0.75)
+iqr = q3 - q1
+limite_anomalia = q3 + (3.0 * iqr)
+
+df_fraudes_rede = df_pipeline.query("volume_financeiro_usd > @limite_anomalia")
