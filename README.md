@@ -1,4 +1,4 @@
-# Crypto Trading Pipeline
+# Crypto Forensics Pipeline
 
 Pipeline de engenharia de dados que simula um ambiente completo de trading de criptomoedas, desde o cadastro de usuários até a detecção de operações institucionais e anômalas, utilizando **Pandas** e **NumPy**.
 
