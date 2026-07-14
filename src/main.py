@@ -111,3 +111,35 @@ relatorio_portfolios = (
 )
 
 matriz_corr_avancada = df_pipeline[["quantidade_tokens", "preco_spot", "volume_financeiro_usd", "volatilidade_movel"]].corr()
+
+print("\n" + "📊" * 3 + " 1. FORMATO RELACIONAL DE CADASTROS (PD.MELT + CATEGORICAL) " + "📊" * 3)
+print(df_cadastro_fundos.head(5).to_string(index=False))
+
+print("\n" + "📈" * 3 + " 2. HISTÓRICO DE MERCADO COM MÉTRICAS MÓVEIS (.ROLLING + .TRANSFORM) " + "📈" * 3)
+print(df_mercado_master.dropna().query("ticker == 'BTC'").head(4).to_string(index=False))
+
+print("\n" + "⚡" * 3 + " 3. SESSÕES COMBINADAS POR TIME-MATCHING PROXIMIDADE (PD.MERGE_ASOF) " + "⚡" * 3)
+print(df_pipeline[["timestamp", "ticker", "direcao", "preco_spot", "volume_financeiro_usd"]].head(5).to_string(index=False))
+
+print("\n" + "🕯️" * 3 + " 4. CONVERSÃO DE ESCALA TEMPORAL PARA VELAS DE MERCADO (.RESAMPLE OHLC) " + "🕯️" * 3)
+print(velas_15m_mercado.query("ticker == 'BTC'").head(4).to_string(index=False))
+
+print("\n" + "🐳" * 3 + " 5. FILTROS DINÂMICOS DE OPERAÇÕES INSTITUCIONAIS (.QUERY) " + "🐳" * 3)
+if not alertas_institucionais.empty:
+    print(alertas_institucionais[["id_ordem", "id_usuario", "ticker", "volume_financeiro_usd"]].head(4).to_string(index=False))
+else:
+    print("Nenhuma transação institucional mapeada no intervalo atual.")
+
+print("\n" + "💎" * 3 + " 6. CONSOLIDADO DE PORTFÓLIO DOS CORRETORES (GROUPBY + CUSTOM AGG) " + "💎" * 3)
+print(relatorio_portfolios.head(6).to_string(index=False))
+
+print("\n" + "🚨" * 3 + " 7. FORENSICS: EXECUÇÕES ANÔMALAS DETECTADAS (MÉTRICA DE OUTLIER IQR) " + "🚨" * 3)
+print(f"Linha de corte para volumes fora da normalidade de mercado: ${limite_anomalia:,.2f}")
+print(f"Volume total de ordens classificadas como anomalias severas: {len(df_fraudes_rede)}")
+
+print("\n" + "🔢" * 3 + " 8. MATRIZ DE CORRELAÇÃO DE RISCO QUANTITATIVO " + "🔢" * 3)
+print(matriz_corr_avancada.round(4))
+
+print("\n" + "="*90)
+print(f"Pipeline concluído. {len(df_pipeline)} ordens processadas e cruzadas com telemetria.")
+print("="*90)
