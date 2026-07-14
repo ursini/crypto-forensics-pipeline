@@ -64,3 +64,14 @@ df_ordens_brutas = pd.DataFrame({
 }).sort_values("timestamp")
 
 df_ordens_brutas = df_ordens_brutas.drop_duplicates(subset=["id_ordem"])
+
+df_pipeline = pd.merge_asof(
+    df_ordens_brutas,
+    df_mercado_master,
+    on="timestamp",
+    by="ticker",
+    direction="backward"
+)
+
+df_pipeline["volume_financeiro_usd"] = (df_pipeline["quantidade_tokens"] * df_pipeline["preco_spot"]).round(2)
+
